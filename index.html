@@ -682,6 +682,42 @@
       font-size: 15px;
     }
     .field input[type="file"] { padding: 8px 10px; font-size: 14px; }
+    .thank-you {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 8px;
+      animation: modalIn 280ms var(--ease) both;
+    }
+    .ty-check {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .form-error {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #FBE9EC;
+      border: 1px solid var(--accent);
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .contact-line {
+      text-align: center;
+      font-size: 15px;
+      color: var(--ink-2);
+      margin-top: 28px;
+    }
+    .contact-line a { font-weight: 700; color: var(--accent); }
 
     .lightbox { padding: 0; border: 0; background: transparent; max-width: min(92vw, 720px); }
     .lightbox[open] { animation: modalIn 240ms var(--ease) both; }
@@ -1005,6 +1041,8 @@
             <p class="faq-answer">Bring what you learned in your degree classes. I teach the rest live and share the reading list for TA and Gestalt.</p>
           </details>
         </div>
+
+        <p class="contact-line">For any more questions and queries, reach out to Vaibhav at <a href="mailto:speaktovranglani@gmail.com">speaktovranglani@gmail.com</a>.</p>
       </div>
     </section>
 
@@ -1020,7 +1058,7 @@
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>100 Hours of Therapeutic Skills with Vaibhav Ranglani</span>
-      <span>Transactional Analysis and Gestalt</span>
+      <span>Questions? <a href="mailto:speaktovranglani@gmail.com">speaktovranglani@gmail.com</a></span>
     </div>
   </footer>
 
@@ -1038,7 +1076,7 @@
         <button class="modal-close" type="button" data-close-register aria-label="Close">×</button>
       </div>
 
-      <div class="qr-box">
+      <div class="qr-box" id="qr-box">
         <img src="./assets/upi-qr.jpg" alt="UPI QR code for vtherapy@upi">
         <div class="qr-text">
           <span class="qr-id">UPI ID: vtherapy@upi</span>
@@ -1069,8 +1107,16 @@
           <label for="reg-screenshot">Payment completion screenshot</label>
           <input id="reg-screenshot" name="attachment" type="file" accept="image/*" required>
         </div>
-        <button class="btn btn--primary" type="submit">Submit registration</button>
+        <p class="form-error" id="form-error" hidden></p>
+        <button class="btn btn--primary" type="submit" id="submit-btn">Submit registration</button>
       </form>
+
+      <div class="thank-you" id="thank-you" hidden>
+        <div class="ty-check" aria-hidden="true">✓</div>
+        <h3>Thank you for your registration</h3>
+        <p>Very shortly, someone will reach out to you. For any questions or concerns, email <a href="mailto:speaktovranglani@gmail.com">speaktovranglani@gmail.com</a>.</p>
+        <button class="btn btn--primary btn--sm" type="button" data-close-register>Done</button>
+      </div>
     </div>
   </dialog>
 
@@ -1127,6 +1173,12 @@
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
 
     const modal = document.getElementById('register-modal');
+    const regForm = document.getElementById('reg-form');
+    const qrBox = document.getElementById('qr-box');
+    const thankYou = document.getElementById('thank-you');
+    const submitBtn = document.getElementById('submit-btn');
+    const formError = document.getElementById('form-error');
+
     document.querySelectorAll('[data-open-register]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (modal && typeof modal.showModal === 'function') modal.showModal();
@@ -1139,6 +1191,34 @@
       modal.addEventListener('click', (e) => {
         const r = modal.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
+      });
+    }
+
+    if (regForm) {
+      regForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        formError.hidden = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+        try {
+          const data = new FormData(regForm);
+          const res = await fetch('https://formsubmit.co/ajax/speaktovranglani@gmail.com', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: data
+          });
+          if (!res.ok) throw new Error('Request failed');
+          qrBox.hidden = true;
+          regForm.hidden = true;
+          thankYou.hidden = false;
+          regForm.reset();
+        } catch (err) {
+          formError.innerHTML = 'Something slowed down. Please try again or email <a href="mailto:speaktovranglani@gmail.com">speaktovranglani@gmail.com</a> with your screenshot.';
+          formError.hidden = false;
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit registration';
+        }
       });
     }
   </script>
