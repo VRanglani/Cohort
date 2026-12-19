@@ -914,11 +914,13 @@
         <img src="./assets/upi-qr.jpg" alt="UPI QR code for vtherapy@upi">
         <div class="qr-text">
           <span class="qr-id">UPI ID: vtherapy@upi</span>
-          <p>Pay on this QR code and send the screenshot to Vaibhav via WhatsApp. Get in touch with whoever shared this referral with you for the number.</p>
+          <p>Complete the full payment or the first installment on this QR code. Send the screenshot to Vaibhav on WhatsApp. If you do not have his number, ask the person who shared this link with you.</p>
         </div>
       </div>
 
-      <form class="reg-form" id="reg-form">
+      <form class="reg-form" id="reg-form" action="https://formsubmit.co/speaktovranglani@gmail.com" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_subject" value="New 100 Hours Cohort Registration">
+        <input type="hidden" name="_captcha" value="false">
         <div class="field">
           <label for="reg-name">Full name</label>
           <input id="reg-name" name="name" type="text" required placeholder="Your full name">
@@ -937,10 +939,9 @@
         </div>
         <div class="field">
           <label for="reg-screenshot">Payment completion screenshot</label>
-          <input id="reg-screenshot" name="screenshot" type="file" accept="image/*" required>
-          <span class="hint">Preview form only. Connect a Google Form or Formspree link before collecting live entries.</span>
+          <input id="reg-screenshot" name="attachment" type="file" accept="image/*" required>
         </div>
-        <button class="btn btn--primary" type="submit">Submit details</button>
+        <button class="btn btn--primary" type="submit">Submit registration</button>
         <p class="status" id="form-status" hidden></p>
       </form>
     </div>
@@ -968,10 +969,12 @@
     }
     if (form) {
       form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = form.elements.name.value.trim();
-        statusEl.textContent = `Thanks, ${name}. Send your payment screenshot to Vaibhav on WhatsApp as well.`;
-        statusEl.hidden = false;
+        if (form.action.includes('YOUR_EMAIL_HERE')) {
+          e.preventDefault();
+          const name = form.elements.name.value.trim();
+          statusEl.textContent = `Thanks, ${name}. Send your payment screenshot to Vaibhav on WhatsApp to confirm your seat.`;
+          statusEl.hidden = false;
+        }
       });
     }
   </script>
